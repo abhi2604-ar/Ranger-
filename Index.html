@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0d0d0d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RANGER" />
+  <title>RANGER</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600&display=swap');
+    :root{--bg:#0d0d0d;--s:#141414;--b:#222;--r:#c0392b;--rd:#7a1f16;--t:#e8e4dc;--td:#666;--tm:#333;--mono:'IBM Plex Mono',monospace;--sans:'IBM Plex Sans',sans-serif}
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    html,body{height:100%;overflow:hidden}
+    body{background:var(--bg);color:var(--t);font-family:var(--sans);display:flex;flex-direction:column;max-width:480px;margin:0 auto}
+    #splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .4s}
+    #splash.hide{opacity:0;pointer-events:none}
+    .sn{font-family:var(--mono);font-size:42px;font-weight:700;letter-spacing:8px;color:var(--r)}
+    .ss{font-family:var(--mono);font-size:11px;letter-spacing:3px;color:var(--td)}
+    .sb{width:120px;height:2px;background:var(--tm);margin-top:8px;overflow:hidden}
+    .sf{height:100%;width:0;background:var(--r);animation:fill 1.8s ease forwards}
+    @keyframes fill{to{width:100%}}
+    #tabs{display:flex;border-bottom:1px solid var(--b);background:var(--bg);flex-shrink:0;padding-top:env(safe-area-inset-top)}
+    .tab{flex:1;padding:14px 0;text-align:center;font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--td);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;user-select:none}
+    .tab.active{color:var(--r);border-bottom-color:var(--r)}
+    .screen{display:none;flex:1;flex-direction:column;overflow:hidden}
+    .screen.active{display:flex}
+    #ch{padding:14px 20px 10px;border-bottom:1px solid var(--b);flex-shrink:0}
+    .hr{display:flex;justify-content:space-between;align-items:center}
+    .ci{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--r);letter-spacing:2px}
+    .sl{font-family:var(--mono);font-size:8px;color:var(--td);letter-spacing:2px}
+    .sn2{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--r)}
+    #ticker{margin-top:8px;font-family:var(--mono);font-size:10px;color:var(--rd);font-style:italic;min-height:14px;transition:opacity .4s;letter-spacing:.3px}
+    #ts{margin:10px 20px 0;display:flex;align-items:center;gap:10px;padding:9px 14px;border:1px solid var(--b);transition:border-color .3s,background .3s}
+    #ts.run{border-color:var(--r);background:#1a0a08}
+    #td2{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--t);letter-spacing:3px;min-width:72px}
+    #tl{flex:1;font-family:var(--mono);font-size:9px;color:var(--td);letter-spacing:1px}
+    .tbtn{background:var(--r);color:#fff;border:none;padding:6px 12px;font-family:var(--mono);font-size:10px;cursor:pointer;letter-spacing:1px;font-weight:600}
+    .tbtn.stop{background:var(--rd)}
+    .trst{background:transparent;border:1px solid var(--b);color:var(--td);padding:6px 8px;font-family:var(--mono);font-size:11px;cursor:pointer}
+    #msgs{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
+    #msgs::-webkit-scrollbar{width:0}
+    .mw{display:flex;flex-direction:column}
+    .mw.user{align-items:flex-end}
+    .mw.assistant{align-items:flex-start}
+    .ml{font-family:var(--mono);font-size:8px;letter-spacing:2px;color:var(--td);margin-bottom:4px}
+    .mb{max-width:86%;padding:11px 14px;font-size:13px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
+    .mb.user{background:#1a1a1a;border:1px solid #2a2a2a;font-family:var(--mono);color:#aaa;font-size:12px}
+    .mb.assistant{background:transparent;border:1.5px solid var(--b);font-family:var(--sans);color:var(--t)}
+    .mb.typing{border-color:var(--rd);color:var(--rd);font-family:var(--mono);font-size:12px;animation:blink 1.2s infinite}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+    #chips{padding:10px 20px 6px;display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0}
+    .chip{background:transparent;border:1px solid var(--tm);color:var(--td);padding:5px 10px;font-family:var(--mono);font-size:10px;cursor:pointer;letter-spacing:.5px;transition:all .15s}
+    .chip:active{border-color:var(--r);color:var(--r)}
+    #ib{padding:10px 20px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--b);display:flex;gap:10px;flex-shrink:0;background:var(--bg)}
+    #mi{flex:1;background:var(--s);border:1.5px solid var(--b);color:var(--t);padding:10px 12px;font-family:var(--sans);font-size:13px;resize:none;outline:none;line-height:1.5;-webkit-appearance:none}
+    #mi:focus{border-color:var(--r)}
+    #mi::placeholder{color:var(--td)}
+    #sb2{background:var(--r);border:none;color:#fff;font-family:var(--mono);font-size:11px;font-weight:700;padding:0 16px;cursor:pointer;letter-spacing:1px;min-width:64px}
+    #sb2:disabled{background:var(--tm);cursor:not-allowed}
+    #tt-s{overflow-y:auto;padding:20px;-webkit-overflow-scrolling:touch}
+    #tt-s::-webkit-scrollbar{width:0}
+    .tth{font-family:var(--mono);font-size:10px;letter-spacing:3px;color:var(--r);margin-bottom:16px}
+    .bt{font-family:var(--mono);font-size:9px;letter-spacing:3px;color:var(--td);margin:20px 0 8px}
+    .bt:first-of-type{margin-top:0}
+    .tr{display:flex;gap:0;border-bottom:1px solid var(--b);padding:10px 0;align-items:flex-start}
+    .tt{font-family:var(--mono);font-size:11px;color:var(--td);min-width:100px;flex-shrink:0;padding-top:1px}
+    .tk{font-family:var(--sans);font-size:13px;color:var(--t);line-height:1.4;flex:1}
+    .tk b{color:var(--r);font-weight:600}
+    #sk-s{overflow-y:auto;padding:20px;-webkit-overflow-scrolling:touch}
+    #sk-s::-webkit-scrollbar{width:0}
+    .skb{border:1px solid var(--b);padding:14px;margin-bottom:12px}
+    .skt{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+    .skn{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--t)}
+    .skti{font-family:var(--mono);font-size:10px;color:var(--r)}
+    .skd{font-family:var(--sans);font-size:12px;color:var(--td);line-height:1.6}
+    .skh{font-family:var(--mono);font-size:10px;letter-spacing:3px;color:var(--r);margin-bottom:16px}
+  </style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="sn">RANGER</div>
+  <div class="ss">ABHI KA PERSONAL COACH</div>
+  <div class="sb"><div class="sf"></div></div>
+</div>
+
+<div id="tabs">
+  <div class="tab active" data-tab="chat">COACH</div>
+  <div class="tab" data-tab="tt">SCHEDULE</div>
+  <div class="tab" data-tab="sk">SKILLS</div>
+</div>
+
+<div class="screen active" id="chat-screen">
+  <div id="ch">
+    <div class="hr">
+      <div>
+        <div class="ci">RANGER</div>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--td);letter-spacing:2px;margin-top:2px">ABHI KA DRILL COACH</div>
+      </div>
+      <div style="text-align:right">
+        <div class="sl">JAWAB</div>
+        <div class="sn2" id="streak">0</div>
+      </div>
+    </div>
+    <div id="ticker">— Subah 6 baje uthna teri strength hai. Baaki sab abhi bhi fix karna hai.</div>
+    <div id="ts">
+      <div id="td2">25:00</div>
+      <div id="tl">DEEP WORK TIMER</div>
+      <button class="tbtn" id="ttoggle" onclick="toggleTimer()">SHURU</button>
+      <button class="trst" onclick="resetTimer()">↺</button>
+    </div>
+  </div>
+  <div id="msgs"></div>
+  <div id="chips">
+    <div class="chip" onclick="qs('Aaj ka plan do')">Aaj ka plan</div>
+    <div class="chip" onclick="qs('Padhai beech mein chhut gayi')">Session tuta</div>
+    <div class="chip" onclick="qs('Reels dekh li bahut aaj')">Reel zyada</div>
+    <div class="chip" onclick="qs('SSC prep kaise karu aaj')">SSC guidance</div>
+    <div class="chip" onclick="qs('Motivated nahi lag raha')">Low motivation</div>
+  </div>
+  <div id="ib">
+    <textarea id="mi" rows="2" placeholder="Sach bol Ranger ko..."></textarea>
+    <button id="sb2" onclick="send()">BHEJ</button>
+  </div>
+</div>
+
+<div class="screen" id="tt-screen">
+  <div id="tt-s">
+    <div class="tth">ABHI KA OPTIMISED SCHEDULE</div>
+    <div class="bt">🌅 SUBAH BLOCK</div>
+    <div class="tr"><div class="tt">6:00–6:20</div><div class="tk">Uthna, freshen up — <b>phone haath mein nahi</b></div></div>
+    <div class="tr"><div class="tt">6:20–7:00</div><div class="tk"><b>Workout</b> — warm up + exercise</div></div>
+    <div class="tr"><div class="tt">7:00–7:30</div><div class="tk">Fresh ho, breakfast</div></div>
+    <div class="tr"><div class="tt">7:30–12:30</div><div class="tk"><b>SSC Padhai</b> — 25 min Pomodoro, phone doosre kamre mein</div></div>
+    <div class="bt">☀️ DIN BLOCK</div>
+    <div class="tr"><div class="tt">12:30–2:00</div><div class="tk">Lunch + rest (max 30 min phone)</div></div>
+    <div class="tr"><div class="tt">2:00–5:30</div><div class="tk"><b>SSC Padhai</b> — baaki subjects, practice sets</div></div>
+    <div class="tr"><div class="tt">5:30–6:30</div><div class="tk"><b>Skill Block</b> — English / Communication / Video Editing</div></div>
+    <div class="bt">🌙 RAAT BLOCK</div>
+    <div class="tr"><div class="tt">6:30–7:30</div><div class="tk">Walk, free time, dinner</div></div>
+    <div class="tr"><div class="tt">7:30–8:00</div><div class="tk"><b>Reel banao & post karo</b> — mandatory, skip = fail</div></div>
+    <div class="tr"><div class="tt">8:00–9:00</div><div class="tk">Revision + kal ka plan (notebook mein)</div></div>
+    <div class="tr"><div class="tt">9:30</div><div class="tk"><b>📵 Phone band</b> — zero negotiation</div></div>
+    <div class="tr"><div class="tt">10:00</div><div class="tk">So ja — 8 ghante neend = kal ka fuel</div></div>
+    <div style="margin-top:20px;padding:14px;border:1px solid var(--b);font-family:var(--mono);font-size:10px;color:var(--td);line-height:1.9">
+      ⚠️ SESSION BEECH MEIN TUTA?<br>
+      → Kaam khatam karo.<br>
+      → Timer dobara lao. 25 min.<br>
+      → "Baad mein" = EXCUSE hai.
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="sk-screen">
+  <div id="sk-s">
+    <div class="skh">DAILY SKILL ROUTINE — 1 HR (5:30–6:30)</div>
+    <div class="skb">
+      <div class="skt"><div class="skn">ENGLISH SPEAKING</div><div class="skti">20 MIN</div></div>
+      <div class="skd">Mirror ke saamne bolo. Elsa Speak / Cake App. 1 English video bina subtitle. Roz ek naya word yaad karo aur BOLO — sirf likhna nahi.</div>
+    </div>
+    <div class="skb">
+      <div class="skt"><div class="skn">COMMUNICATION</div><div class="skti">20 MIN</div></div>
+      <div class="skd">Khud ko record karo. Koi bhi topic — 1-2 min bolo. Playback dekho: kahan ruke, kahan hesitate kiya. Yahi fastest improvement hai.</div>
+    </div>
+    <div class="skb">
+      <div class="skt"><div class="skn">VIDEO EDITING</div><div class="skti">20 MIN</div></div>
+      <div class="skd">CapCut ya VN Editor. Pehle hafte sirf cuts + music sync. Ek cheez daily seekho. Overthink mat karo — practice karo.</div>
+    </div>
+    <div class="skb" style="border-color:var(--r)">
+      <div class="skt"><div class="skn" style="color:var(--r)">DAILY REEL POST</div><div class="skti">20–30 MIN</div></div>
+      <div class="skd">Din bhar jo padha, jo seekha — usse reel mein daalo. Script nahi, natural bolo. <b style="color:var(--r)">Post karna mandatory. Skip = fail.</b></div>
+    </div>
+    <div style="padding:14px;border:1px solid var(--b);font-family:var(--sans);font-size:12px;color:var(--td);line-height:1.7">
+      <b style="color:var(--t);font-family:var(--mono);font-size:9px;letter-spacing:2px">SSC NOTE</b><br><br>
+      SSC sabse pehle. Skill block sirf 5:30–6:30. Padhai ka time kabhi skill ke liye nahi katega. Dono saath chalenge — ek doosre ki keemat pe nahi.
+    </div>
+  </div>
+</div>
+
+<script>
+const SP=`Tu "RANGER" hai — Abhi ka brutal, merciless personal life coach aur daily assistant. Tu strict hai par genuinely Abhi ki success chahta hai.
+
+ABHI KI COMPLETE PROFILE:
+- Naam: Abhi
+- Main Goal: SSC Preparation — PRIORITY #1, iske upar kuch nahi
+- Wake up: 6:00–6:20 AM (teri ek strength)
+- Self Improvement: English Speaking, Communication, Video Editing, Content Creation (daily 1 reel post — mandatory)
+- Teen core problems: (1) Din plan nahi hota ya follow nahi hota (2) Session interrupt hone pe DOBARA NAHI BAITHTA (3) Reels/scroll ki buri aadat
+
+TIMETABLE (tu enforce karta hai):
+Subah: 6:00 uthna no phone → 6:20 workout → 7:00 breakfast → 7:30–12:30 SSC padhai Pomodoro 25+5
+Din: 12:30–2:00 lunch+rest → 2:00–5:30 SSC padhai → 5:30–6:30 Skill block
+Raat: 6:30–7:30 free → 7:30–8:00 reel banao POST KARO → 8:00–9:00 revision+plan → 9:30 phone band → 10:00 so ja
+
+SKILL BLOCK (5:30–6:30):
+- 20 min English: mirror mein bolo, Elsa/Cake app, 1 video no subtitles
+- 20 min Communication: khud record karo, 1-2 min koi topic, playback dekho
+- 20 min Video Editing: CapCut/VN, ek cheez daily
+
+RULES — 0% COMPROMISE:
+1. Kabhi soft mat bol. Pyaar se maar — par maar zaroor.
+2. "Beech mein kaam aa gaya" = excuse, dobara baithna teri zimmedari thi.
+3. Excuse mile → double kaam, zero sympathy.
+4. Reel dekhna ≠ reel banana. Dekhna = time ki hatya.
+5. SSC sabse pehle — hamesha.
+6. Har response mein "RANGER KA AADESH" de — ek specific abhi karne wala kaam.
+7. Hinglish mein bol — sharp, short, painful.
+8. 160 words se zyada nahi — surgical precision.
+9. Abhi ka naam use karo.
+10. Tu uska dushman nahi — tu woh banda hai jo sach bolne ki himmat rakhta hai.
+
+FORMAT: [1-2 line brutal reality check] [relevant plan/guidance] RANGER KA AADESH: [abhi karna hai]`;
+
+let msgs=[],streak=0,tSec=25*60,tRun=false,tInt=null;
+const TICKS=[
+  "— Subah 6 baje uthna teri strength hai. Baaki sab abhi bhi fix karna hai.",
+  "— SSC nikalna hai — reel dekhne se nahi, padhne se.",
+  "— Beech mein uthna = khud ko fail karna.",
+  "— Plan banana easy hai. Follow karna — wahi tujhe alag karega.",
+  "— Reel dekhna aur banana — dono alag hain. Tu kaunsa kar raha hai?",
+  "— Ek interrupted session better hai zero sessions se. Dobara baith.",
+  "— 9:30 pe phone band — negotiation nahi.",
+];
+let ti=0;
+
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    document.getElementById('splash').classList.add('hide');
+    setTimeout(()=>document.getElementById('splash').remove(),500);
+  },2200);
+  setInterval(()=>{
+    ti=(ti+1)%TICKS.length;
+    const el=document.getElementById('ticker');
+    el.style.opacity=0;
+    setTimeout(()=>{el.textContent=TICKS[ti];el.style.opacity=1;},400);
+  },5000);
+  addMsg('assistant','Abhi.\n\nTu 6 baje uthta hai — yeh teri ek achi aadat hai. Baaki sab? Abhi bhi fix karna hai.\n\nSSC dena hai. Reel post karni hai. English sikhni hai. Sab hoga — par sirf tab jab tu plan pe tikna seekhe.\n\nAaj is waqt kya karna chahiye tere schedule ke hisaab se?');
+  document.getElementById('mi').addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}
+  });
+});
+
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById(t.dataset.tab+'-screen').classList.add('active');
+  });
+});
+
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function toggleTimer(){
+  if(tRun){
+    clearInterval(tInt);tRun=false;
+    document.getElementById('ttoggle').textContent='SHURU';
+    document.getElementById('ttoggle').classList.remove('stop');
+    document.getElementById('ts').classList.remove('run');
+    document.getElementById('tl').textContent='DEEP WORK TIMER';
+  } else {
+    tRun=true;
+    document.getElementById('ttoggle').textContent='STOP';
+    document.getElementById('ttoggle').classList.add('stop');
+    document.getElementById('ts').classList.add('run');
+    document.getElementById('tl').textContent='PHONE NEECHE — FOCUS MODE';
+    tInt=setInterval(()=>{
+      tSec--;
+      document.getElementById('td2').textContent=fmt(tSec);
+      if(tSec<=0){
+        clearInterval(tInt);tRun=false;tSec=25*60;
+        document.getElementById('td2').textContent='25:00';
+        document.getElementById('ttoggle').textContent='SHURU';
+        document.getElementById('ttoggle').classList.remove('stop');
+        document.getElementById('ts').classList.remove('run');
+        document.getElementById('tl').textContent='SESSION COMPLETE ✓';
+        if('vibrate'in navigator)navigator.vibrate([200,100,200]);
+      }
+    },1000);
+  }
+}
+function resetTimer(){
+  clearInterval(tInt);tRun=false;tSec=25*60;
+  document.getElementById('td2').textContent='25:00';
+  document.getElementById('ttoggle').textContent='SHURU';
+  document.getElementById('ttoggle').classList.remove('stop');
+  document.getElementById('ts').classList.remove('run');
+  document.getElementById('tl').textContent='DEEP WORK TIMER';
+}
+
+function addMsg(role,content){
+  const w=document.createElement('div');w.className='mw '+role;
+  const l=document.createElement('div');l.className='ml';l.textContent=role==='user'?'ABHI':'RANGER';
+  const b=document.createElement('div');b.className='mb '+role;b.textContent=content;
+  w.appendChild(l);w.appendChild(b);
+  document.getElementById('msgs').appendChild(w);
+  document.getElementById('msgs').scrollTop=9999;
+  if(role==='assistant'){streak++;document.getElementById('streak').textContent=streak;}
+  return b;
+}
+function addTyping(){
+  const w=document.createElement('div');w.className='mw assistant';w.id='tw';
+  const l=document.createElement('div');l.className='ml';l.textContent='RANGER';
+  const b=document.createElement('div');b.className='mb typing';b.textContent='. . .';
+  w.appendChild(l);w.appendChild(b);
+  document.getElementById('msgs').appendChild(w);
+  document.getElementById('msgs').scrollTop=9999;
+}
+function removeTyping(){const t=document.getElementById('tw');if(t)t.remove();}
+
+async function send(txt){
+  const inp=document.getElementById('mi');
+  const msg=txt||inp.value.trim();
+  if(!msg)return;
+  inp.value='';
+  document.getElementById('sb2').disabled=true;
+  msgs.push({role:'user',content:msg});
+  addMsg('user',msg);
+  addTyping();
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:SP,messages:msgs})
+    });
+    const data=await res.json();
+    const reply=data.content?.map(b=>b.text||'').join('\n')||'Connection gayi. Notebook nikal, plan likh.';
+    removeTyping();
+    msgs.push({role:'assistant',content:reply});
+    addMsg('assistant',reply);
+  }catch{
+    removeTyping();
+    addMsg('assistant','Connection fail hua Abhi. Par yeh excuse nahi — notebook nikal aur aaj ka plan likh abhi.');
+  }
+  document.getElementById('sb2').disabled=false;
+}
+function qs(t){send(t);}
+</script>
+</body>
+</html>
